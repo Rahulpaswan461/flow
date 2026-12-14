@@ -53,7 +53,7 @@ export function AssistantDemo({ onOpen }: { onOpen: () => void }) {
         <span className="size-2.5 rounded-full bg-teal-500" aria-hidden />
         <span className="text-[13.5px] font-semibold">Your AI assistant</span>
         <span className="text-[13px] text-zinc-500">
-          Claude Desktop or Cursor
+          Claude, Cursor, Codex or Antigravity
         </span>
         {stage === 5 && !reduced && (
           <button

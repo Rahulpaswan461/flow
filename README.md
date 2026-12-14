@@ -8,7 +8,7 @@ The repo has three parts:
 | --- | --- |
 | `apps/web` | The website: landing page, "Explain" box and the walkthrough player (Next.js). |
 | `packages/schema` | The diagram format, shared by the website and the MCP server. |
-| `packages/mcp-server` | `explainer-mcp`, an MCP server so Claude Desktop or Cursor can make walkthroughs for you. |
+| `packages/mcp-server` | `explainer-mcp`, an MCP server so Claude Desktop, Cursor, Codex or Antigravity can make walkthroughs for you. |
 
 ---
 
@@ -92,7 +92,7 @@ pnpm build
 pnpm --filter @flow-diagram/web start
 ```
 
-## 6. Use it from Claude Desktop or Cursor (optional)
+## 6. Use it from your AI assistant (optional)
 
 The MCP server lets your AI assistant create a walkthrough and hand you a link. Keep the website running (step 5) so the links open.
 
@@ -100,7 +100,7 @@ The MCP server lets your AI assistant create a walkthrough and hand you a link. 
 # Preview what will change
 node packages/mcp-server/dist/cli.js init --local --dry-run
 
-# Add Flow to Claude Desktop and Cursor (whichever are installed)
+# Add Flow to Claude Desktop, Cursor, Codex and Antigravity (whichever are installed)
 node packages/mcp-server/dist/cli.js init --local
 ```
 
@@ -108,6 +108,10 @@ Then:
 
 - **Claude Desktop:** quit it fully (menu bar, Quit) and reopen it. Ask: *"Visually explain how React re-renders after setState."*
 - **Cursor:** open Settings, then MCP, and check that **explainer** has a green dot. In Agent mode, ask: *"Use create_visual_explanation to walk me through how src/auth works."*
+- **Codex:** start a new session and run `/mcp` to check that **explainer** is listed.
+- **Antigravity:** reopen it, then check **MCP Servers → Manage MCP Servers** in the agent panel's **…** menu.
+
+Once `explainer-mcp` is on npm, anyone can do the same without cloning: `npx explainer-mcp init`.
 
 To undo it, run `node packages/mcp-server/dist/cli.js remove`. More detail is in [packages/mcp-server/README.md](packages/mcp-server/README.md).
 

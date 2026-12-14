@@ -3,8 +3,8 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { Command, Option } from "commander";
 import { CLIENT_IDS, type ClientId, detectClient, type Host } from "./clients.js";
-import { loadConfig } from "./config.js";
-import { buildServerEntry, DEFAULT_SERVER_NAME, type InstallOutcome, installEntry, removeEntry } from "./init.js";
+import { DEFAULT_BASE_URL, LOCAL_BASE_URL, loadConfig } from "./config.js";
+import { buildServerEntry, DEFAULT_SERVER_NAME, type InstallOutcome, installEntry, removeEntry, tomlBlock } from "./init.js";
 import { startStdioServer } from "./server.js";
 import { VERSION } from "./version.js";
 
@@ -27,11 +27,11 @@ const program = new Command()
 
 program
   .command("serve", { isDefault: true })
-  .description("Run the MCP server over stdio (what Claude Desktop and Cursor launch).")
+  .description("Run the MCP server over stdio (what Claude Desktop, Cursor, Codex and Antigravity launch).")
   .action(async () => {
     if (process.stdin.isTTY) {
       console.error("explainer-mcp speaks MCP over stdio and is meant to be launched by an MCP client.");
-      console.error("To add it to Claude Desktop and Cursor, run:  npx explainer-mcp init\n");
+      console.error("To add it to Claude Desktop, Cursor, Codex or Antigravity, run:  npx explainer-mcp init\n");
     }
     await startStdioServer();
   });
@@ -42,13 +42,15 @@ const clientOption = new Option("-c, --client <client>", "which client to config
 
 program
   .command("init")
-  .description("Add this server to Claude Desktop and/or Cursor. Existing configs are backed up first.")
+  .description("Add this server to Claude Desktop, Cursor, Codex and Antigravity (whichever are installed). Existing configs are backed up first.")
   .addOption(clientOption)
-  .option("-u, --base-url <url>", "hosted viewer URL to write as EXPLAINER_BASE_URL (default: http://localhost:3000)")
+  .option("-u, --base-url <url>", `viewer URL to write as EXPLAINER_BASE_URL (default: ${DEFAULT_BASE_URL}, or ${LOCAL_BASE_URL} with --local)`)
   .option("-n, --name <name>", "key to use under mcpServers", DEFAULT_SERVER_NAME)
   .option("--local", "launch this checkout's built CLI with node instead of `npx explainer-mcp` (for development)")
   .option("--dry-run", "show what would change without writing anything")
   .action((opts: { client: ClientId | "all"; baseUrl?: string; name: string; local?: boolean; dryRun?: boolean }) => {
+    // A dev checkout (--local) links to the dev viewer unless a URL is given.
+    if (!opts.baseUrl && opts.local) opts.baseUrl = LOCAL_BASE_URL;
     if (opts.baseUrl) loadConfig({ EXPLAINER_BASE_URL: opts.baseUrl }); // validates, throws on bad input
     const entry = buildServerEntry({
       platform: host.platform,
@@ -79,17 +81,17 @@ program
     out(dim(JSON.stringify({ [opts.name]: entry }, null, 2).replace(/^/gm, "    ")));
     out();
     if (touched > 0 && !opts.dryRun) {
-      out("  Next: fully quit and reopen the app(s), then ask: \"Visually explain how JWT refresh tokens work.\"");
+      out("  Next: fully quit and reopen the app(s) (start a new Codex session), then ask:");
+      out("  \"Visually explain how JWT refresh tokens work.\"");
     }
-    if (!opts.baseUrl) {
-      out(dim("  Links will open http://localhost:3000/v — start the viewer with `pnpm dev`, or pass --base-url."));
-    }
+    const linkBase = loadConfig({ EXPLAINER_BASE_URL: opts.baseUrl }).baseUrl;
+    out(dim(`  Links will open ${linkBase}/v${linkBase === LOCAL_BASE_URL ? " (start the viewer with \`pnpm dev\`)" : ""}.`));
     if (failed > 0) process.exitCode = 1;
   });
 
 program
   .command("remove")
-  .description("Remove this server from Claude Desktop and/or Cursor (configs are backed up first).")
+  .description("Remove this server from Claude Desktop, Cursor, Codex and Antigravity (configs are backed up first).")
   .addOption(clientOption)
   .option("-n, --name <name>", "key under mcpServers", DEFAULT_SERVER_NAME)
   .option("--dry-run", "show what would change without writing anything")
@@ -109,11 +111,13 @@ program
 
 program
   .command("config")
-  .description("Print the JSON entry to paste into any other MCP client (Windsurf, VS Code, …).")
+  .description("Print the entry to paste into any other MCP client by hand (JSON, or TOML with --toml for Codex).")
   .option("-u, --base-url <url>", "hosted viewer URL")
   .option("-n, --name <name>", "key under mcpServers", DEFAULT_SERVER_NAME)
-  .action((opts: { baseUrl?: string; name: string }) => {
-    out(JSON.stringify({ mcpServers: { [opts.name]: buildServerEntry({ platform: host.platform, baseUrl: opts.baseUrl }) } }, null, 2));
+  .option("--toml", "print Codex's config.toml format")
+  .action((opts: { baseUrl?: string; name: string; toml?: boolean }) => {
+    const entry = buildServerEntry({ platform: host.platform, baseUrl: opts.baseUrl });
+    out(opts.toml ? tomlBlock(opts.name, entry) : JSON.stringify({ mcpServers: { [opts.name]: entry } }, null, 2));
   });
 
 function report(name: string, file: string, result: InstallOutcome, dryRun?: boolean) {

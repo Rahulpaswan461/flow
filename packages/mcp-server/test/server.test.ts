@@ -114,7 +114,8 @@ describe("create_visual_explanation", () => {
 describe("config", () => {
   it("rejects non-http base URLs", () => {
     expect(() => loadConfig({ EXPLAINER_BASE_URL: "javascript:alert(1)" })).toThrow(/http or https/);
-    expect(loadConfig({}).local).toBe(true);
+    expect(loadConfig({})).toEqual({ baseUrl: "https://web-six-navy-99.vercel.app", local: false });
+    expect(loadConfig({ EXPLAINER_BASE_URL: "http://localhost:3000" }).local).toBe(true);
   });
 });
 

@@ -36,7 +36,9 @@
     "diagram",
     "explain",
     "claude",
-    "cursor"
+    "cursor",
+    "codex",
+    "antigravity"
   ],
   "license": "MIT",
   "engines": {
@@ -45,5 +47,6 @@
   "exports": {
     ".": "./dist/server.js",
     "./package.json": "./package.json"
-  }
+  },
+  "homepage": "https://web-six-navy-99.vercel.app"
 }

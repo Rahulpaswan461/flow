@@ -70,7 +70,7 @@ const TOPICS = [
 const ASSISTANT_STEPS = [
   {
     title: "Run one command",
-    body: "It finds Claude Desktop and Cursor on your computer and adds Flow to both. Your settings are backed up first.",
+    body: "It finds Claude Desktop, Cursor, Codex and Antigravity on your computer and adds Flow to each one. Your settings are backed up first.",
   },
   {
     title: "Restart your assistant",
@@ -91,7 +91,7 @@ const FAQ: FaqItem[] = [
   {
     q: "What is MCP, and do I need it?",
     icon: Plug,
-    a: "MCP (Model Context Protocol) is the standard way AI assistants such as Claude Desktop and Cursor use extra tools. You don't need it to use Flow: this website works on its own. MCP is for people who'd like their assistant to answer with Flow walkthroughs while they work.",
+    a: "MCP (Model Context Protocol) is the standard way AI assistants such as Claude Desktop, Cursor, Codex and Antigravity use extra tools. You don't need it to use Flow: this website works on its own. MCP is for people who'd like their assistant to answer with Flow walkthroughs while they work.",
   },
   {
     q: "Do I need an account or an API key?",
@@ -248,7 +248,7 @@ export function Landing() {
                 <span className="bg-brand rounded-full px-2 py-px text-[12px] font-semibold text-white">
                   New
                 </span>
-                Now works inside Claude Desktop and Cursor
+                Now works in Claude, Cursor, Codex and Antigravity
               </a>
               <h1 className="mt-6 text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[54px]">
                 Turn any code, repo or question into{" "}
@@ -419,7 +419,7 @@ export function Landing() {
             <div>
               <SectionHead
                 kicker="For AI assistants"
-                title="Get walkthroughs right inside Claude and Cursor"
+                title="Get walkthroughs right inside your AI assistant"
               >
                 Already ask your AI assistant to explain code? Flow makes those
                 answers playable. It connects through MCP, the standard way AI
@@ -565,7 +565,7 @@ export function Landing() {
                     <div className="max-w-[26rem]">
                       <InstallCommand />
                       <p className="mt-2 text-[13px] text-zinc-500">
-                        One command adds Flow to Claude Desktop and Cursor.
+                        One command adds Flow to Claude Desktop, Cursor, Codex and Antigravity.
                         Restart the app and you&apos;re done.
                       </p>
                     </div>

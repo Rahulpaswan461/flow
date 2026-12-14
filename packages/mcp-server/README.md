@@ -11,10 +11,10 @@ The diagram is compressed (lz-string) into the link's `#data=` fragment, so noth
 pnpm install
 pnpm build
 
-# 2. Start the viewer (links point at http://localhost:3000/v by default)
+# 2. Start the viewer (with --local, links point at http://localhost:3000/v)
 pnpm --filter @flow-diagram/web dev
 
-# 3. Register this checkout with Claude Desktop and Cursor
+# 3. Register this checkout with Claude Desktop, Cursor, Codex and Antigravity
 node packages/mcp-server/dist/cli.js init --local --dry-run   # preview
 node packages/mcp-server/dist/cli.js init --local
 ```
@@ -23,6 +23,8 @@ node packages/mcp-server/dist/cli.js init --local
 
 - **Claude Desktop:** quit it completely (menu bar → Quit, not just closing the window) and reopen. The tool appears under the tools (slider) icon. Ask: *"Visually explain how React re-renders after setState."*
 - **Cursor:** open Settings → MCP (or Tools & Integrations) and check that **explainer** shows a green dot and one tool. In Agent mode, ask: *"Use create_visual_explanation to walk me through how src/auth works."*
+- **Codex (CLI or IDE extension):** start a new session. Run `/mcp` in the CLI to check that **explainer** is listed. Ask: *"Visually explain how this repo handles auth."*
+- **Antigravity:** reopen it, then open the agent panel's **…** menu → **MCP Servers** → **Manage MCP Servers** and check that **explainer** is there (press **Refresh** if not).
 
 The assistant replies with a link. Open it while the viewer is running.
 
@@ -31,16 +33,16 @@ The assistant replies with a link. Open it while the viewer is running.
 ```bash
 pnpm --filter explainer-mcp test        # unit, in-memory MCP client, init on temp homes, real stdio e2e
 pnpm --filter explainer-mcp inspect     # MCP Inspector UI; paste examples/react-usestate.json as the arguments
-node packages/mcp-server/dist/cli.js config   # JSON entry to paste into Windsurf, VS Code, etc.
+node packages/mcp-server/dist/cli.js config   # JSON entry to paste into any other MCP client (add --toml for Codex format)
 node packages/mcp-server/dist/cli.js remove   # undo init (configs are backed up first)
 ```
 
 ## Once published
 
 ```bash
-npx explainer-mcp init                                   # Claude Desktop + Cursor, whichever are installed
-npx explainer-mcp init --client cursor
-npx explainer-mcp init --base-url https://explain.example.com   # hosted viewer
+npx explainer-mcp init                                   # every supported app that is installed
+npx explainer-mcp init --client cursor                    # or claude, codex, antigravity
+npx explainer-mcp init --base-url https://explain.example.com   # your own viewer instead of the hosted one
 ```
 
 That writes:
@@ -59,6 +61,8 @@ On Windows the command is `cmd /c npx …` because GUI apps can't launch the `np
 | Claude Desktop, Windows | `%APPDATA%\Claude\claude_desktop_config.json`, then the Microsoft Store path under `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\…` |
 | Claude Desktop, Linux | `$XDG_CONFIG_HOME/Claude/claude_desktop_config.json` (default `~/.config`) |
 | Cursor, all OSes | `~/.cursor/mcp.json` |
+| Codex (CLI and IDE extension), all OSes | `$CODEX_HOME/config.toml` (default `~/.codex/config.toml`), as a `[mcp_servers.explainer]` table with `startup_timeout_sec = 60` |
+| Antigravity, all OSes | `~/.gemini/config/mcp_config.json` (an existing `~/.gemini/antigravity/mcp_config.json` from older builds is edited in place) |
 
 - A client counts as installed if its config file **or** its folder exists. Clients that aren't installed are skipped unless you name them with `--client`.
 - An existing file is copied to `<file>.backup-YYYYMMDD-HHMMSS` before it changes, and the new file is written atomically (temp file + rename).
@@ -70,7 +74,7 @@ On Windows the command is `cmd /c npx …` because GUI apps can't launch the `np
 
 | Env var | Default | Meaning |
 | --- | --- | --- |
-| `EXPLAINER_BASE_URL` | `http://localhost:3000` | Viewer origin (or full `/v` URL). Must be http(s). Links are `<base>/v#data=…`. |
+| `EXPLAINER_BASE_URL` | `https://web-six-navy-99.vercel.app` (`http://localhost:3000` with `init --local`) | Viewer origin (or full `/v` URL). Must be http(s). Links are `<base>/v#data=…`. |
 
 ## Troubleshooting
 
@@ -86,7 +90,7 @@ src/
   server.ts    McpServer + stdio transport; registers the tool
   tool.ts      tool description (the LLM-facing prompt), link building, summary
   config.ts    EXPLAINER_BASE_URL parsing
-  clients.ts   Claude Desktop / Cursor config locations per OS
+  clients.ts   Claude Desktop / Cursor / Codex / Antigravity config locations per OS
   init.ts      server entry, safe merge, backup, atomic write, remove
   version.ts
 test/server.test.ts

@@ -118,6 +118,22 @@ pnpm test        # tests for all three parts
 pnpm typecheck   # TypeScript checks
 ```
 
+## Deploy to Vercel
+
+1. Push the repo to GitHub and import it in Vercel.
+2. In **Settings, Build and Deployment**:
+   - **Root Directory:** `apps/web`
+   - Leave **Install Command** and **Build Command** without overrides. `apps/web/vercel.json` already sets them to use pnpm and to build the shared `schema` package first.
+   - **Node.js Version:** 22.x or newer.
+3. In **Settings, Environment Variables**, add:
+   - `ENABLE_EXPERIMENTAL_COREPACK` = `1` (makes Vercel use the pnpm version pinned in `package.json`)
+   - `GROQ_API_KEY` = your key, plus any optional variables from step 4
+4. Redeploy. If an old failed build is cached, untick **Use existing Build Cache** when redeploying.
+
+If the build log shows `npm install` or `No Next.js version detected`, Vercel is not using pnpm. Check that Root Directory is `apps/web`, that no Install Command override is set, and that `ENABLE_EXPERIMENTAL_COREPACK=1` is present.
+
+Note: the free-trial daily limit is counted in memory, so on Vercel it resets whenever a new server instance starts. Treat it as a soft limit.
+
 ## Common problems
 
 | Problem | Fix |

@@ -1,0 +1,49 @@
+{
+  "name": "explainer-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "explainer-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/cli.js",
+    "prepublishOnly": "pnpm build && pnpm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "commander": "^15.1.0",
+    "zod": "^4.6.7",
+    "lz-string": "^1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "@flow-diagram/schema": "workspace:*"
+  },
+  "description": "MCP server that turns any explanation (code, architecture, concepts) into an interactive step-by-step diagram link.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "diagram",
+    "explain",
+    "claude",
+    "cursor"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./dist/server.js",
+    "./package.json": "./package.json"
+  }
+}
